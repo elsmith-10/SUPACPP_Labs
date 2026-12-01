@@ -62,8 +62,15 @@ Integration by hand (output needed to normalise function when plotting)
 ###################
 */ 
 double FiniteFunction::integrate(int Ndiv){ //private
-  //ToDo write an integrator
-  return -99;  
+  //Integraor for the function using trapezoidal rule
+  double step = (m_RMax - m_RMin)/(double)Ndiv;
+  double x = m_RMin;
+  double integral = 0.0;
+  for (int i = 0; i < Ndiv; i++){
+    integral += (this->callFunction(x) + this->callFunction(x+step))*step/2.0;
+    x += step;
+  } 
+  return integral; 
 }
 double FiniteFunction::integral(int Ndiv) { //public
   if (Ndiv <= 0){
