@@ -62,11 +62,17 @@ int main(){
     f2.plotData(doubleList, 50, true);
     f2.plotFunction();*/
 
-    CauchyLorentz f3;
+   /* CauchyLorentz f3;
     f3.setRangeMax(10.0);
     f3.setRangeMin(-10.0);
     f3.plotData(doubleList, 50, true);
-    f3.plotFunction();
+    f3.plotFunction();*/
+
+    CrystalBall f4;
+    f4.setRangeMax(10.0);
+    f4.setRangeMin(-10.0);
+    f4.plotData(doubleList, 50, true);
+    f4.plotFunction();
 
     //close data file
     data_file.close();

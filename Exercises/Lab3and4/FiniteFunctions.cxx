@@ -279,6 +279,15 @@ std::vector<double> CauchyLorentz::convertStringVectortoDoubleVector(const std::
     });
     return doubleList;
 }
+std::vector<double> CrystalBall::convertStringVectortoDoubleVector(const std::vector<std::string>& List){
+    std::vector<double> doubleList(List.size());
+    std::transform(List.begin(), List.end(), doubleList.begin(), [](const std::string& val)
+    {
+        return std::stod(val);
+    });
+    return doubleList;
+}
+
 
 //Normal function definition
 double Normal::callFunction(double x) {
@@ -325,8 +334,7 @@ double Normal::callFunction(double x) {
   for (int i=0; i<doubleX.size(); i++){
     varience += doubleY[i]*pow((doubleX[i]-num),2);
   } 
-  
-  //calculate the mean and standard deviation of the distribution most common bin
+
   double mu = num;
   double Sigma = sqrt(varience);
 
@@ -379,4 +387,71 @@ double CauchyLorentz::callFunction(double x) {
     double gamma= std::abs(doubleX[index] - x0);
 
     return (1/(M_PI*gamma*(1+pow((x-x0)/gamma,2))));
+};
+
+//Create crystal ball function
+double CrystalBall::callFunction(double x) {
+  //Get the data from the outut file of the histogram
+  std::string inputfile = "/workspaces/SUPACPP_Labs/Exercises/Lab3and4/DefaultFunction.data"; //complete file path as in different directory
+    std::ifstream data_file;
+    std::vector<std::string> data;
+    data_file.open(inputfile);
+
+    //Create variable to write the data into
+    std::vector<std::string> XList;
+    std::vector<std::string> YList;
+
+    //Read the data into the variables
+    std::string line;
+    std::string X_val;
+    std::string Y_val;
+
+    // Read the list and numberpair per line and split into lists.
+    while (std::getline(data_file, line)) {
+      std::istringstream iss(line);
+
+      if(iss>>X_val>>Y_val) {
+        XList.push_back(X_val);
+        YList.push_back(Y_val);
+      }
+    }
+
+    //close data file
+    data_file.close();
+  
+   //Convert the strings to doubles
+    std::vector<double> doubleX =convertStringVectortoDoubleVector(XList);
+    std::vector<double> doubleY =convertStringVectortoDoubleVector(YList);
+
+      //Compute the mean and standard deviation from the histogram data
+  double num=0.0;
+  for (int i=0; i<doubleX.size(); i++){
+    num += doubleX[i]*doubleY[i];
+  }
+
+  double varience=0.0;
+  for (int i=0; i<doubleX.size(); i++){
+    varience += doubleY[i]*pow((doubleX[i]-num),2);
+  } 
+  
+  double mu = num;
+  double Sigma = sqrt(varience);
+
+  //set alpha as 1.0 as this is where tail starts and n as 2.0 for now
+  double alpha = 1.0;
+  double n = 3.0;
+
+  //Calculate A, B, C, D and N for the function
+  double A = pow((n/abs(alpha)),n)*exp(-0.5*pow(alpha,2));
+  double B = n/abs(alpha) - abs(alpha);
+  double C = n/(abs(alpha)*(n-1))*exp(-0.5*pow(alpha,2));
+  double D = sqrt(M_PI/2)*(1+erf(alpha/sqrt(2)));
+  double N = 1/(Sigma*(C+D));
+
+  if ((x-mu)/Sigma > -alpha){
+    return N*exp(-0.5*pow((x-mu)/Sigma,2));
+  }
+  else{
+    return N*A*pow(B-(x-mu)/Sigma,-n);
+  }
 };
