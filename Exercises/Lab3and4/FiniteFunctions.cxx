@@ -53,16 +53,19 @@ double FiniteFunction::rangeMax() {return m_RMax;};
 //Function eval
 ###################
 */ 
+
 double FiniteFunction::invxsquared(double x) {return 1/(1+x*x);};
 double FiniteFunction::callFunction(double x) {return this->invxsquared(x);}; //(overridable)
+
+
 
 /*
 ###################
 Integration by hand (output needed to normalise function when plotting)
 ###################
 */ 
-double FiniteFunction::integrate(int Ndiv){ //private
-  //Integraor for the function using trapezoidal rule
+double FiniteFunction::integrate(int Ndiv){ 
+  //Integraor for the function using trapezoidal rule (my added comment)
   double step = (m_RMax - m_RMin)/(double)Ndiv;
   double x = m_RMin;
   double integral = 0.0;
@@ -70,6 +73,7 @@ double FiniteFunction::integrate(int Ndiv){ //private
     integral += (this->callFunction(x) + this->callFunction(x+step))*step/2.0;
     x += step;
   } 
+
   return integral; 
 }
 double FiniteFunction::integral(int Ndiv) { //public
@@ -181,8 +185,18 @@ std::vector< std::pair<double,double> > FiniteFunction::makeHist(std::vector<dou
     double normdata = bins[i]/((double)norm*binwidth); //Normalise with N = 1/(Ndata*binwidth)
     histdata.push_back(std::make_pair(midpoint,normdata));
   }
+
+  //write into a text file for later use
+  std::ofstream outfile;
+  outfile.open(m_OutData);
+  for (auto &pair : histdata){
+    outfile << pair.first << " " << pair.second << std::endl;
+  }
+  outfile.close();
+
   return histdata;
 }
+
 
 //Function which handles generating the gnuplot output, called in destructor
 //If an m_plot... flag is set, the we must have filled the related data vector
@@ -245,3 +259,73 @@ void FiniteFunction::generatePlot(Gnuplot &gp){
     gp.send1d(m_samples);
   }
 }
+
+
+//Function to convert a vector of strings to a vector of doubles
+std::vector<double> Normal::convertStringVectortoDoubleVector(const std::vector<std::string>& List){
+    std::vector<double> doubleList(List.size());
+    std::transform(List.begin(), List.end(), doubleList.begin(), [](const std::string& val)
+    {
+        return std::stod(val);
+    });
+    return doubleList;
+}
+
+//Normal function definition
+double Normal::callFunction(double x) {
+
+  //Get the data from the outut file of the histogram
+  std::string inputfile = "/workspaces/SUPACPP_Labs/Exercises/Lab3and4/DefaultFunction.data"; //complete file path as in different directory
+    std::ifstream data_file;
+    std::vector<std::string> data;
+    data_file.open(inputfile);
+
+    //Create variable to write the data into
+    std::vector<std::string> XList;
+    std::vector<std::string> YList;
+
+    //Read the data into the variables
+    std::string line;
+    std::string X_val;
+    std::string Y_val;
+
+    // Read the list and numberpair per line and split into lists.
+    while (std::getline(data_file, line)) {
+      std::istringstream iss(line);
+
+      if(iss>>X_val>>Y_val) {
+        XList.push_back(X_val);
+        YList.push_back(Y_val);
+      }
+    }
+
+    //close data file
+    data_file.close();
+  
+   //Convert the strings to doubles
+    std::vector<double> doubleX =convertStringVectortoDoubleVector(XList);
+    std::vector<double> doubleY =convertStringVectortoDoubleVector(YList);
+
+  //Compute the mean and standard deviation from the histogram data
+  double num=0.0;
+  for (int i=0; i<doubleX.size(); i++){
+    num += doubleX[i]*doubleY[i];
+  }
+
+  double varience=0.0;
+  for (int i=0; i<doubleX.size(); i++){
+    varience += doubleY[i]*pow((doubleX[i]-num),2);
+  } 
+  
+  //calculate the mean and standard deviation of the distribution most common bin
+  double mu = num;
+  double Sigma = sqrt(varience);
+
+  //mean and standard deviation
+  std::cout << "Mean: " << mu << std::endl;
+  std::cout << "Standard Deviation: " << Sigma << std::endl;
+
+
+  return (1/(Sigma*sqrt(2*M_PI)))*exp(-0.5*pow((x-mu)/Sigma,2));
+
+};

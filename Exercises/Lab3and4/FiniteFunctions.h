@@ -24,6 +24,7 @@ public:
   virtual void printInfo(); //Dump parameter info about the current function (Overridable)
   virtual double callFunction(double x); //Call the function with value x (Overridable)
 
+
   //Protected members can be accessed by child classes but not users
 protected:
   double m_RMin;
@@ -46,4 +47,10 @@ protected:
   
 private:
   double invxsquared(double x); //The default functional form
+};
+
+class Normal : public FiniteFunction{
+  public:
+    double callFunction(double x);
+    std::vector<double> convertStringVectortoDoubleVector(const std::vector<std::string>& List);
 };

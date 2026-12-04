@@ -7,7 +7,7 @@
 #include "gnuplot-iostream.h" //Needed to produce plots (not part of the course)
 
 //Function to convert a vector of strings to a vector of doubles
-std::vector<double> convertStringVectortoDoubleVector(const std::vector<std::string>& List){
+std::vector<double> convertStringVectortoDoubleVectorMain(const std::vector<std::string>& List){
     std::vector<double> doubleList(List.size());
     std::transform(List.begin(), List.end(), doubleList.begin(), [](const std::string& val)
     {
@@ -45,15 +45,22 @@ int main(){
     }
 
     //Convert the strings to doubles
-    std::vector<double> doubleList = convertStringVectortoDoubleVector(List);
+    std::vector<double> doubleList = convertStringVectortoDoubleVectorMain(List);
 
     //plot the data
-    FiniteFunction f;
+   /*FiniteFunction f;
     f.setRangeMax(10.0);
     f.setRangeMin(-10.0);
     f.plotData(doubleList, 50, true);
     f.plotFunction();
-    f.printInfo();
+    f.printInfo();*/
+
+
+    Normal f2;
+    f2.setRangeMax(10.0);
+    f2.setRangeMin(-10.0);
+    f2.plotData(doubleList, 50, true);
+    f2.plotFunction();
 
     //close data file
     data_file.close();
