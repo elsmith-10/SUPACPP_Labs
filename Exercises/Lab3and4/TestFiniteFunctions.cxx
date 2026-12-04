@@ -56,11 +56,17 @@ int main(){
     f.printInfo();*/
 
 
-    Normal f2;
+    /*Normal f2;
     f2.setRangeMax(10.0);
     f2.setRangeMin(-10.0);
     f2.plotData(doubleList, 50, true);
-    f2.plotFunction();
+    f2.plotFunction();*/
+
+    CauchyLorentz f3;
+    f3.setRangeMax(10.0);
+    f3.setRangeMin(-10.0);
+    f3.plotData(doubleList, 50, true);
+    f3.plotFunction();
 
     //close data file
     data_file.close();

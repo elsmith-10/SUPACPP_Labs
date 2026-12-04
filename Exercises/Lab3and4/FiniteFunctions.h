@@ -54,3 +54,9 @@ class Normal : public FiniteFunction{
     double callFunction(double x);
     std::vector<double> convertStringVectortoDoubleVector(const std::vector<std::string>& List);
 };
+
+class CauchyLorentz : public FiniteFunction{
+  public:
+    double callFunction(double x);
+    std::vector<double> convertStringVectortoDoubleVector(const std::vector<std::string>& List);
+};

@@ -271,6 +271,15 @@ std::vector<double> Normal::convertStringVectortoDoubleVector(const std::vector<
     return doubleList;
 }
 
+std::vector<double> CauchyLorentz::convertStringVectortoDoubleVector(const std::vector<std::string>& List){
+    std::vector<double> doubleList(List.size());
+    std::transform(List.begin(), List.end(), doubleList.begin(), [](const std::string& val)
+    {
+        return std::stod(val);
+    });
+    return doubleList;
+}
+
 //Normal function definition
 double Normal::callFunction(double x) {
 
@@ -321,11 +330,53 @@ double Normal::callFunction(double x) {
   double mu = num;
   double Sigma = sqrt(varience);
 
-  //mean and standard deviation
-  std::cout << "Mean: " << mu << std::endl;
-  std::cout << "Standard Deviation: " << Sigma << std::endl;
-
-
   return (1/(Sigma*sqrt(2*M_PI)))*exp(-0.5*pow((x-mu)/Sigma,2));
 
+};
+
+//Add the cauchy lorentz function
+double CauchyLorentz::callFunction(double x) {
+  //Get the data from the outut file of the histogram
+  std::string inputfile = "/workspaces/SUPACPP_Labs/Exercises/Lab3and4/DefaultFunction.data"; //complete file path as in different directory
+    std::ifstream data_file;
+    std::vector<std::string> data;
+    data_file.open(inputfile);
+
+    //Create variable to write the data into
+    std::vector<std::string> XList;
+    std::vector<std::string> YList;
+
+    //Read the data into the variables
+    std::string line;
+    std::string X_val;
+    std::string Y_val;
+
+    // Read the list and numberpair per line and split into lists.
+    while (std::getline(data_file, line)) {
+      std::istringstream iss(line);
+
+      if(iss>>X_val>>Y_val) {
+        XList.push_back(X_val);
+        YList.push_back(Y_val);
+      }
+    }
+
+    //close data file
+    data_file.close();
+  
+   //Convert the strings to doubles
+    std::vector<double> doubleX =convertStringVectortoDoubleVector(XList);
+    std::vector<double> doubleY =convertStringVectortoDoubleVector(YList);
+
+    //Calculate median and hwhm from the histogram data
+    double x0 = doubleX[doubleY.size()/2];
+
+    //Finds where fwhm occurs
+    double maxY = *std::max_element(doubleY.begin(), doubleY.end());
+    double halfMaxY = maxY/2.0;
+    auto it = std::find_if(doubleY.begin(), doubleY.end(), [halfMaxY](double y) { return y >= halfMaxY; });
+    int index = std::distance(doubleY.begin(), it);
+    double gamma= std::abs(doubleX[index] - x0);
+
+    return (1/(M_PI*gamma*(1+pow((x-x0)/gamma,2))));
 };
