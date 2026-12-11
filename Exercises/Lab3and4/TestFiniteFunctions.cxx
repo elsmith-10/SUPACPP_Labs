@@ -3,6 +3,7 @@
 #include <vector>
 #include "FiniteFunctions.h"
 #include <filesystem> //To check extensions in a nice way
+#include <random>
 
 #include "gnuplot-iostream.h" //Needed to produce plots (not part of the course)
 
@@ -73,6 +74,22 @@ int main(){
     f4.setRangeMin(-10.0);
     f4.plotData(doubleList, 50, true);
     f4.plotFunction();
+
+    //Generate a random number from the range
+    int n_random= 100;
+    int r_min=-10;
+    int r_max=10;
+
+    unsigned int seed = 42
+    std::mt19937 mtEngine(seed);
+    std::cauchy_distribution<double> cauchyPDF(r_min, r_max);
+
+    //Plot to a histogram the random number generations
+    for (int i=0; i<n_random; i++){
+        double rand_x = cauchyPDF(mtEngine)
+        plotFunction(rand_x)
+    }
+
 
     //close data file
     data_file.close();
